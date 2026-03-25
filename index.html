@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velorin Group | Stop Losing Leads</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy:   #1B2A4A;
+  --blue:   #2E5FA3;
+  --accent: #3B82F6;
+  --light:  #D6E4F7;
+  --white:  #FFFFFF;
+  --slate:  #8DA9C4;
+  --gold:   #F59E0B;
+  --green:  #10B981;
+  --red:    #EF4444;
+}
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: #080f1c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px 16px;
+}
+
+/* ── NAV ── */
+.nav {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+}
+.nav-brand {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--slate);
+  text-transform: uppercase;
+}
+.nav-controls { display: flex; gap: 8px; align-items: center; }
+.btn {
+  background: rgba(46,95,163,0.22);
+  border: 1px solid rgba(59,130,246,0.3);
+  color: var(--light);
+  padding: 6px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.btn:hover { background: rgba(59,130,246,0.3); }
+.btn:disabled { opacity: 0.22; cursor: default; }
+.counter {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--slate);
+  min-width: 52px;
+  text-align: center;
+}
+
+/* ── VIEWPORT ── */
+.vp {
+  width: 100%;
+  max-width: 960px;
+  aspect-ratio: 16/9;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 28px 80px rgba(0,0,0,0.7);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.slide.active { opacity: 1; pointer-events: all; }
+
+/* ── PROGRESS ── */
+.prog-wrap {
+  width: 100%; max-width: 960px;
+  height: 3px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--accent));
+  border-radius: 2px;
+  transition: width 0.35s ease;
+}
+
+/* ── THUMBS ── */
+.thumbs {
+  width: 100%; max-width: 960px;
+  display: flex;
+  gap: 7px;
+  margin-top: 12px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.thumbs::-webkit-scrollbar { height: 3px; }
+.thumbs::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+.th {
+  flex-shrink: 0;
+  width: 86px; height: 48px;
+  border-radius: 5px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.15s;
+}
+.th.active { border-color: var(--accent); }
+.th:hover:not(.active) { border-color: rgba(59,130,246,0.45); }
+.th-label {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.65);
+  color: #fff;
+  font-size: 7px;
+  padding: 2px 4px;
+  text-align: center;
+  font-family: 'Sora', sans-serif;
+}
+
+/* ══════════════════════════════
+   SHARED PRIMITIVES
+══════════════════════════════ */
+.grid-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(59,130,246,0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,0.08) 1px, transparent 1px);
+  background-size: 52px 52px;
+}
+.radial-glow {
+  position: absolute; z-index: 0;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* dark header bar used across multiple slides */
+.hdr {
+  background: var(--navy);
+  padding: 18px 44px 14px;
+  flex-shrink: 0;
+  position: relative; z-index: 1;
+}
+.hdr .tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.hdr h2 {
+  font-size: clamp(16px,2.2vw,24px);
+  font-weight: 800;
+  color: var(--white);
+  line-height: 1.2;
+}
+.hdr h2 em { font-style: normal; color: var(--accent); }
+
+/* body area */
+.bd {
+  flex: 1;
+  padding: 16px 44px;
+  position: relative; z-index: 1;
+  display: flex;
+}
+
+/* slide-number badge */
+.snum {
+  position: absolute;
+  bottom: 10px; right: 14px;
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: rgba(141,169,196,0.4);
+}
+
+/* check / cross rows */
+.cmp { display: flex; flex-direction: column; gap: 10px; width: 100%; justify-content: center; }
+.cmp-row { display: flex; align-items: center; gap: 10px; }
+.cmp-no {
+  flex: 1;
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 7px;
+  padding: 11px 14px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: clamp(12px,1.3vw,14px);
+  color: #FCA5A5;
+  font-weight: 500;
+}
+.cmp-yes {
+  flex: 1;
+  background: rgba(16,185,129,0.1);
+  border: 1px solid rgba(16,185,129,0.25);
+  border-radius: 7px;
+  padding: 11px 14px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: clamp(12px,1.3vw,14px);
+  color: #6EE7B7;
+  font-weight: 500;
+}
+.cmp-arrow { font-size: 18px; color: var(--accent); font-weight: 800; flex-shrink: 0; }
+
+/* feature cards */
+.fc-grid { display: flex; gap: 10px; width: 100%; align-items: stretch; }
+.fc {
+  flex: 1;
+  background: var(--white);
+  border: 1.5px solid #E2E8F0;
+  border-radius: 9px;
+  padding: 14px 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  display: flex; flex-direction: column; gap: 5px;
+}
+.fc .fi { font-size: 22px; }
+.fc .ft { font-size: clamp(11px,1.2vw,13px); font-weight: 700; color: var(--navy); }
+.fc .fs { font-size: clamp(9px,0.95vw,11px); color: #5a7a9a; }
+
+/* instead-of rows */
+.iof { display: flex; flex-direction: column; gap: 9px; width: 100%; justify-content: center; }
+.iof-row { display: flex; align-items: center; gap: 10px; }
+.iof-before {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 7px;
+  padding: 11px 14px;
+  font-size: clamp(12px,1.3vw,14px);
+  color: var(--slate);
+  font-weight: 500;
+}
+.iof-after {
+  flex: 1;
+  background: rgba(59,130,246,0.14);
+  border: 1px solid rgba(59,130,246,0.28);
+  border-radius: 7px;
+  padding: 11px 14px;
+  font-size: clamp(12px,1.3vw,14px);
+  color: var(--light);
+  font-weight: 600;
+}
+
+/* niche cards */
+.nc-grid { display: flex; gap: 9px; width: 100%; align-items: stretch; flex-wrap: wrap; }
+.nc {
+  flex: 1; min-width: 130px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 9px;
+  padding: 12px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.nc .ni { font-size: 20px; }
+.nc .nt { font-size: clamp(11px,1.2vw,13px); font-weight: 700; color: var(--white); }
+.nc .ns { font-size: clamp(9px,0.95vw,11px); color: var(--slate); }
+
+/* problem items */
+.prob-list { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.prob-item {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--white);
+  border: 1.5px solid #E2E8F0;
+  border-radius: 9px;
+  padding: 12px 16px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+.prob-icon { font-size: 20px; flex-shrink: 0; }
+.prob-text { font-size: clamp(12px,1.3vw,15px); font-weight: 600; color: var(--navy); }
+
+/* check items for slides 3 & 6 */
+.chk-list { display: flex; flex-direction: column; gap: 8px; }
+.chk-item {
+  display: flex; align-items: flex-start; gap: 9px;
+  font-size: clamp(12px,1.25vw,14px);
+  color: var(--light);
+  line-height: 1.4;
+}
+.chk-icon {
+  width: 19px; height: 19px;
+  background: rgba(16,185,129,0.2);
+  border: 1px solid rgba(16,185,129,0.4);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* stat cards (right column) */
+.stat-card {
+  background: rgba(59,130,246,0.12);
+  border: 1px solid rgba(59,130,246,0.26);
+  border-radius: 9px;
+  padding: 12px 14px;
+  text-align: center;
+}
+.stat-card .sn { font-size: clamp(26px,3.8vw,40px); font-weight: 800; color: var(--accent); line-height: 1; }
+.stat-card .sl { font-size: 10px; color: var(--slate); margin-top: 4px; line-height: 1.4; }
+
+/* ══════════════════════════════
+   SLIDE 1 — TITLE / HERO
+══════════════════════════════ */
+#s1 { background: var(--navy); }
+
+/* ══════════════════════════════
+   SLIDE 2 — THE PROBLEM
+══════════════════════════════ */
+#s2 { background: #f7f9fc; color: var(--navy); }
+#s2 .hdr .tag { color: var(--red); }
+
+/* ══════════════════════════════
+   SLIDE 3 — WHAT IS VG
+══════════════════════════════ */
+#s3 { background: var(--navy); }
+#s3 .hdr { border-bottom: 1px solid rgba(255,255,255,0.07); }
+#s3 .hdr .tag { color: var(--accent); }
+
+/* ══════════════════════════════
+   SLIDE 4 — STARTER PACKAGE
+══════════════════════════════ */
+#s4 { background: #f7f9fc; }
+#s4 .hdr .tag { color: var(--gold); }
+
+/* ══════════════════════════════
+   SLIDE 5 — IT RUNS FOR YOU
+══════════════════════════════ */
+#s5 { background: var(--navy); }
+#s5 .hdr { border-bottom: 1px solid rgba(255,255,255,0.07); }
+#s5 .hdr .tag { color: var(--accent); }
+
+/* ══════════════════════════════
+   SLIDE 6 — AI PACKAGE
+══════════════════════════════ */
+#s6 { background: #f7f9fc; }
+#s6 .hdr .tag { color: #7C3AED; }
+#s6 .hdr h2 em { color: #7C3AED; }
+#s6 .fc { border-color: #EDE9FE; }
+.ai-footer {
+  width: 100%;
+  background: #EDE9FE;
+  border-radius: 7px;
+  padding: 10px 14px;
+  display: flex; align-items: center; gap: 9px;
+  font-size: clamp(11px,1.2vw,13px);
+  color: #5B21B6;
+  font-weight: 600;
+}
+
+/* ══════════════════════════════
+   SLIDE 7 — INSTEAD OF
+══════════════════════════════ */
+#s7 { background: var(--navy); }
+#s7 .hdr { border-bottom: 1px solid rgba(255,255,255,0.07); }
+#s7 .hdr .tag { color: #A78BFA; }
+
+/* ══════════════════════════════
+   SLIDE 8 — THE MATH
+══════════════════════════════ */
+#s8 { background: #f7f9fc; }
+#s8 .hdr .tag { color: var(--gold); }
+
+/* ══════════════════════════════
+   SLIDE 9 — WHO IT'S FOR
+══════════════════════════════ */
+#s9 { background: var(--navy); }
+#s9 .hdr { border-bottom: 1px solid rgba(255,255,255,0.07); }
+#s9 .hdr .tag { color: var(--accent); }
+#s9 .hdr h2 em { color: var(--accent); }
+
+/* ══════════════════════════════
+   SLIDE 10 — CLOSING CTA
+══════════════════════════════ */
+#s10 { background: var(--navy); justify-content: center; align-items: center; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-brand">Velorin Group &nbsp;·&nbsp; VSL Deck</div>
+  <div class="nav-controls">
+    <button class="btn" id="prevBtn" onclick="go(-1)" disabled>← Prev</button>
+    <span class="counter" id="ctr">1 / 10</span>
+    <button class="btn" id="nextBtn" onclick="go(1)">Next →</button>
+  </div>
+</div>
+
+<!-- VIEWPORT -->
+<div class="vp">
+
+  <!-- ═══ SLIDE 1 ═══ -->
+  <div class="slide active" id="s1">
+    <div class="grid-bg"></div>
+    <div class="radial-glow"></div>
+    <!-- two-column layout -->
+    <div style="position:relative;z-index:1;display:flex;width:100%;height:100%;overflow:hidden;">
+
+      <!-- left -->
+      <div style="flex:1.1;display:flex;flex-direction:column;justify-content:center;padding:20px 26px 20px 44px;border-right:1px solid rgba(59,130,246,0.18);overflow:hidden;">
+        <div style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.18em;color:var(--accent);text-transform:uppercase;margin-bottom:8px;">Velorin Group &nbsp;·&nbsp; Starter Package</div>
+        <h1 style="font-size:clamp(20px,2.9vw,34px);font-weight:800;color:var(--white);line-height:1.12;margin-bottom:7px;">Every Missed Call<br>Is <span style="color:var(--accent);">Missed Money.</span></h1>
+        <p style="font-size:11px;color:var(--slate);margin-bottom:12px;line-height:1.5;">See how Velorin Group fixes that — automatically.</p>
+
+        <!-- pills -->
+        <div style="display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap;">
+          <span style="background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.35);border-radius:100px;padding:3px 10px;font-size:9px;color:var(--light);font-weight:600;white-space:nowrap;">📞 60-Second Text-Back</span>
+          <span style="background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.35);border-radius:100px;padding:3px 10px;font-size:9px;color:var(--light);font-weight:600;white-space:nowrap;">🔄 Auto Follow-Up</span>
+          <span style="background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.35);border-radius:100px;padding:3px 10px;font-size:9px;color:var(--light);font-weight:600;white-space:nowrap;">📊 CRM Pipeline</span>
+        </div>
+
+        <!-- features -->
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);border-radius:7px;padding:7px 12px;">
+            <span style="font-size:16px;flex-shrink:0;">📲</span>
+            <div><div style="font-size:12px;color:var(--light);font-weight:600;">Missed-Call Text-Back</div><div style="font-size:10px;color:var(--slate);margin-top:1px;">Fires within 60 seconds — automatically</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);border-radius:7px;padding:7px 12px;">
+            <span style="font-size:16px;flex-shrink:0;">🔄</span>
+            <div><div style="font-size:12px;color:var(--light);font-weight:600;">Automated Follow-Ups</div><div style="font-size:10px;color:var(--slate);margin-top:1px;">Runs without your team lifting a finger</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);border-radius:7px;padding:7px 12px;">
+            <span style="font-size:16px;flex-shrink:0;">📊</span>
+            <div><div style="font-size:12px;color:var(--light);font-weight:600;">Full CRM Pipeline</div><div style="font-size:10px;color:var(--slate);margin-top:1px;">Every lead tracked from New → Won</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);border-radius:7px;padding:7px 12px;">
+            <span style="font-size:16px;flex-shrink:0;">🤖</span>
+            <div><div style="font-size:12px;color:var(--light);font-weight:600;">AI Sales Assistant</div><div style="font-size:10px;color:var(--slate);margin-top:1px;">Transcribes calls, drafts follow-ups, scores leads</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- right stats -->
+      <div style="flex:0.9;display:flex;flex-direction:column;justify-content:center;padding:20px 36px 20px 24px;gap:9px;">
+        <div style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.28);border-radius:10px;padding:14px;text-align:center;">
+          <div style="font-size:clamp(28px,4vw,46px);font-weight:800;color:var(--accent);line-height:1;">78%</div>
+          <div style="font-size:10px;color:var(--slate);margin-top:5px;line-height:1.5;">of customers buy from the<br><strong style="color:var(--light);">first business to respond</strong><br>— not the best or cheapest</div>
+        </div>
+        <div style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.28);border-radius:10px;padding:14px;text-align:center;">
+          <div style="font-size:clamp(22px,3.2vw,36px);font-weight:800;color:var(--accent);line-height:1;">30–40%</div>
+          <div style="font-size:10px;color:var(--slate);margin-top:5px;line-height:1.5;">of inbound leads lost<br>to missed calls on average</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="position:absolute;bottom:10px;left:18px;font-family:'Space Mono',monospace;font-size:9px;color:rgba(141,169,196,0.4);letter-spacing:0.1em;">Velorin Group &nbsp;|&nbsp; Confidential</div>
+    <div style="position:absolute;bottom:10px;right:18px;font-family:'Space Mono',monospace;font-size:9px;color:rgba(141,169,196,0.4);">1 / 10</div>
+  </div>
+
+  <!-- ═══ SLIDE 2 ═══ -->
+  <div class="slide" id="s2">
+    <div class="hdr">
+      <div class="tag" style="color:var(--red);">The Problem</div>
+      <h2>Most businesses don't have a lead problem.<br>They have a <em>follow-up problem.</em></h2>
+    </div>
+    <div class="bd" style="gap:22px;align-items:center;">
+      <div class="prob-list">
+        <div class="prob-item"><div class="prob-icon">📞</div><div class="prob-text">Calls go unanswered</div></div>
+        <div class="prob-item"><div class="prob-icon">📝</div><div class="prob-text">Leads fall through the cracks</div></div>
+        <div class="prob-item"><div class="prob-icon">⏰</div><div class="prob-text">Follow-ups never happen</div></div>
+        <div class="prob-item"><div class="prob-icon">💸</div><div class="prob-text">Competitors get the job</div></div>
+      </div>
+      <!-- stat block -->
+      <div style="flex:0 0 220px;background:var(--navy);border-radius:12px;padding:26px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <div style="font-size:clamp(44px,6vw,62px);font-weight:800;color:var(--accent);line-height:1;">78%</div>
+        <div style="font-size:11px;color:var(--slate);line-height:1.5;">of customers buy from the<br><strong style="color:var(--light);">first business to respond</strong><br>— not the best or cheapest</div>
+      </div>
+    </div>
+    <div class="snum">2 / 10</div>
+  </div>
+
+  <!-- ═══ SLIDE 3 ═══ -->
+  <div class="slide" id="s3">
+    <div class="hdr">
+      <div class="tag" style="color:var(--accent);">What Is Velorin Group?</div>
+      <h2>Not just a CRM.<br>A missed-call <em>revenue recovery system.</em></h2>
+    </div>
+    <div class="bd" style="gap:22px;">
+      <!-- left -->
+      <div style="flex:1;display:flex;flex-direction:column;gap:12px;justify-content:center;">
+        <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:14px 16px;">
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div style="flex:1;">
+              <div style="font-size:10px;color:var(--slate);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Most CRMs</div>
+              <div style="font-size:clamp(12px,1.3vw,14px);color:var(--white);font-weight:600;">Track data</div>
+            </div>
+            <div style="font-size:18px;color:var(--accent);font-weight:800;">→</div>
+            <div style="flex:1;">
+              <div style="font-size:10px;color:var(--slate);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Velorin Group</div>
+              <div style="font-size:clamp(12px,1.3vw,14px);color:var(--accent);font-weight:700;">Recovers revenue</div>
+            </div>
+          </div>
+        </div>
+        <div class="chk-list">
+          <div class="chk-item"><div class="chk-icon">✓</div>Captures every call automatically</div>
+          <div class="chk-item"><div class="chk-icon">✓</div>Texts missed callers in 60 seconds</div>
+          <div class="chk-item"><div class="chk-icon">✓</div>Places leads in your CRM pipeline</div>
+          <div class="chk-item"><div class="chk-icon">✓</div>Runs follow-ups without you</div>
+        </div>
+      </div>
+      <!-- right stats -->
+      <div style="flex:0 0 250px;display:flex;flex-direction:column;gap:9px;justify-content:center;">
+        <div class="stat-card"><div class="sn">60s</div><div class="sl">Missed-call text fires within 60 seconds</div></div>
+        <div class="stat-card"><div class="sn">30–40%</div><div class="sl">of inbound leads lost to missed calls</div></div>
+        <div class="stat-card"><div class="sn">$149</div><div class="sl">per month to stop losing customers</div></div>
+      </div>
+    </div>
+    <div class="snum" style="color:rgba(141,169,196,0.35);">3 / 10</div>
+  </div>
+
+  <!-- ═══ SLIDE 4 ═══ -->
+  <div class="slide" id="s4">
+    <div class="hdr">
+      <div class="tag" style="color:var(--gold);">Starter Package</div>
+      <h2>Chaos → <em>Structure.</em> Everything you need — from day one.</h2>
+    </div>
+    <div class="bd" style="align-items:center;">
+      <div class="fc-grid">
+        <div class="fc"><div class="fi">📲</div><div class="ft">Missed-Call Text-Back</div><div class="fs">Fires within 60 seconds</div></div>
+        <div class="fc"><div class="fi">🔄</div><div class="ft">Automated Follow-Ups</div><div class="fs">Runs without your team</div></div>
+        <div class="fc"><div class="fi">📊</div><div class="ft">CRM Pipeline</div><div class="fs">New → Estimate → Won</div></div>
+        <div class="fc"><div class="fi">📞</div><div class="ft">Call + SMS Tracking</div><div class="fs">Every conversation logged</div></div>
+        <div class="fc"><div class="fi">📈</div><div class="ft">Reporting Dashboard</div><div class="fs">See your numbers clearly</div></div>
+      </div>
+    </div>
+    <div class="snum">4 / 10</div>
+  </div>
+
+  <!-- ═══ SLIDE 5 ═══ -->
+  <div class="slide" id="s5">
+    <div class="hdr">
+      <div class="tag" style="color:var(--accent);">It Runs For You</div>
+      <h2>Stop doing it manually. Let the system handle it.</h2>
+    </div>
+    <div class="bd" style="align-items:center;">
+      <div class="cmp">
+        <div class="cmp-row">
+          <div class="cmp-no"><span style="color:var(--red);font-size:15px;font-weight:800;flex-shrink:0;">✕</span>Remember who to call back?</div>
+          <div class="cmp-arrow">→</div>
+          <div class="cmp-yes"><span style="color:var(--green);font-size:15px;font-weight:800;flex-shrink:0;">✓</span>Velorin Group tells you.</div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-no"><span style="color:var(--red);font-size:15px;font-weight:800;flex-shrink:0;">✕</span>Manually log conversations?</div>
+          <div class="cmp-arrow">→</div>
+          <div class="cmp-yes"><span style="color:var(--green);font-size:15px;font-weight:800;flex-shrink:0;">✓</span>Velorin Group logs them.</div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-no"><span style="color:var(--red);font-size:15px;font-weight:800;flex-shrink:0;">✕</span>Chase leads all day?</div>
+          <div class="cmp-arrow">→</div>
+          <div class="cmp-yes"><span style="color:var(--green);font-size:15px;font-weight:800;flex-shrink:0;">✓</span>Velorin Group follows up.</div>
+        </div>
+      </div>
+    </div>
+    <div class="snum" style="color:rgba(141,169,196,0.35);">5 / 10</div>
+  </div>
+
+  <!-- ═══ SLIDE 6 ═══ -->
+  <div class="slide" id="s6">
+    <div class="hdr">
+      <div class="tag" style="color:#7C3AED;">AI Package</div>
+      <h2>It doesn't just track your business. It <em style="color:#7C3AED;">thinks with you.</em></h2>
+    </div>
+    <div class="bd" style="flex-direction:column;gap:10px;align-items:stretch;">
+      <div class="fc-grid" style="flex:1;">
+        <div class="fc" style="border-color:#EDE9FE;"><div class="fi">🎙</div><div class="ft">Auto-Transcribes Every Call</div><div class="fs">No more note-taking — all captured</div></div>
+        <div class="fc" style="border-color:#EDE9FE;"><div class="fi">📋</div><div class="ft">Drafts Follow-Up Messages</div><div class="fs">Personalized to what was discussed</div></div>
+        <div class="fc" style="border-color:#EDE9FE;"><div class="fi">🔥</div><div class="ft">Identifies Hottest Prospects</div><div class="fs">AI scores leads — know who to call first</div></div>
+        <div class="fc" style="border-color:#EDE9FE;"><div class="fi">📬</div><div class="ft">Daily Business Briefings</div><div class="fs">Morning summary: who's hot, what's next</div></div>
+      </div>
+      <div class="ai-footer">🤖 &nbsp;Like having a virtual sales assistant — without the payroll.</div>
+    </div>
+    <div class="snum">6 / 10</div>
+  </div>
+
+  <!-- ═══ SLIDE 7 ═══ -->
+  <div class="slide" id="s7">
+    <div class="hdr">
+      <div class="tag" style="color:#A78BFA;">Instead Of...</div>
+      <h2>Stop doing it the hard way. Here's what changes.</h2>
+    </div>
+    <div class="bd" style="align-items:center;">
+      <div class="iof">
+        <div class="iof-row">
+          <div class="iof-before">Listening to recordings</div>
+          <div class="cmp-arrow">→</div>
+          <div class="iof-after">You get summaries</div>
+        </div>
+        <div class="iof-row">
+          <div class="iof-before">Wondering who's serious</div>
+          <div class="cmp-arrow">→</div>
+          <div class="iof-after">You know who's hot</div>
+        </div>
+        <div class="iof-row">
+          <div class="iof-before">Staring at your pipeline</div>
+          <div class="cmp-arrow">→</div>
+          <div class="iof-after">You get daily briefings</div>
+        </div>
+        <div class="iof-row">
+          <div class="iof-before">Guessing what to say</div>
+          <div class="cmp-arrow">→</div>
+          <div class="iof-after">AI drafts it for you</div>
+        </div>
+      </div>
+    </div>
+    <div class="snum" style="color:rgba(141,169,196,0.35);">7 / 10</div>
+  </div>
+
+  <!-- ═══ SLIDE 8 ═══ -->
+  <div class="slide" id="s8">
+    <div class="hdr">
+      <div class="tag" style="color:var(--gold);">The Math</div>
+      <h2>What are missed calls actually costing you?</h2>
+    </div>
+    <div class="bd" style="gap:24px;align-items:center;">
+      <!-- math block -->
+      <div style="flex:1;background:var(--white);border:1.5px solid #E2E8F0;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.06);">
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #F1F5F9;">
+          <span style="font-size:20px;">📞</span>
+          <span style="flex:1;font-size:clamp(13px,1.4vw,15px);font-weight:600;color:var(--navy);">5 missed calls / week</span>
+          <span style="font-size:13px;color:#94A3B8;font-weight:600;">× 4 weeks</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #F1F5F9;">
+          <span style="font-size:20px;">💼</span>
+          <span style="flex:1;font-size:clamp(13px,1.4vw,15px);font-weight:600;color:var(--navy);">$500 average job value</span>
+          <span style="font-size:13px;color:#94A3B8;font-weight:600;">×</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--navy);">
+          <span style="font-size:20px;">💸</span>
+          <span style="flex:1;font-size:clamp(13px,1.4vw,15px);font-weight:700;color:var(--white);">Walking away every month</span>
+          <span style="font-size:clamp(18px,2.2vw,24px);font-weight:800;color:var(--red);">$10,000</span>
+        </div>
+      </div>
+      <!-- cta block -->
+      <div style="flex:0 0 240px;background:var(--navy);border-radius:12px;padding:26px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div style="font-size:clamp(34px,5vw,50px);font-weight:800;color:var(--accent);line-height:1;">$149</div>
+        <div style="font-size:11px;color:var(--slate);">per month</div>
+        <div style="background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.3);border-radius:7px;padding:10px 12px;font-size:clamp(10px,1.1vw,12px);color:#6EE7B7;line-height:1.5;text-align:center;">
+          If Velorin Group recovers<br><strong>just one call a month</strong><br>— it already paid for itself.
+        </div>
+      </div>
+    </div>
+    <div class="snum">8 / 10</div>
+  </div>
+
+  <!-- ═══ SLIDE 9 ═══ -->
+  <div class="slide" id="s9">
+    <div class="hdr">
+      <div class="tag" style="color:var(--accent);">Who It's For</div>
+      <h2>If you rely on phone calls to run your business — <em>you need this.</em></h2>
+    </div>
+    <div class="bd" style="flex-direction:column;gap:9px;">
+      <div class="nc-grid" style="flex:1;">
+        <div class="nc"><div class="ni">🔨</div><div class="nt">Contractors + Trades</div><div class="ns">Roofers, HVAC, plumbers, electricians</div></div>
+        <div class="nc"><div class="ni">🏠</div><div class="nt">Real Estate Agents</div><div class="ns">Never miss a buyer or seller call</div></div>
+        <div class="nc"><div class="ni">🏥</div><div class="nt">Healthcare Clinics</div><div class="ns">Patients book with whoever answers first</div></div>
+        <div class="nc"><div class="ni">⚖️</div><div class="nt">Legal + Professional</div><div class="ns">Every missed call is a missed client</div></div>
+        <div class="nc"><div class="ni">🏗️</div><div class="nt">Gov + Data Center</div><div class="ns">Compliance, projects, full oversight</div></div>
+      </div>
+      <div style="background:rgba(59,130,246,0.13);border:1px solid rgba(59,130,246,0.28);border-radius:7px;padding:11px 18px;text-align:center;font-size:clamp(12px,1.3vw,14px);color:var(--light);font-weight:600;font-style:italic;">
+        "The fastest responder wins. Velorin Group makes sure that's always you."
+      </div>
+    </div>
+    <div class="snum" style="color:rgba(141,169,196,0.35);">9 / 10</div>
+  </div>
+
+  <!-- ═══ SLIDE 10 ═══ -->
+  <div class="slide" id="s10">
+    <div class="grid-bg"></div>
+    <div class="radial-glow"></div>
+
+    <!-- full centered content -->
+    <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;height:100%;padding:28px 60px;gap:0;">
+
+      <div style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.2em;color:var(--accent);text-transform:uppercase;margin-bottom:12px;">Ready to Stop Losing Revenue?</div>
+
+      <h1 style="font-size:clamp(22px,3.4vw,40px);font-weight:800;color:var(--white);line-height:1.15;margin-bottom:10px;">
+        Stop Losing Leads.<br>Start Building a <span style="color:var(--accent);">Predictable Pipeline.</span>
+      </h1>
+
+      <p style="font-size:clamp(12px,1.3vw,14px);color:var(--slate);margin-bottom:22px;line-height:1.5;">
+        Join businesses that never miss another lead — full setup handled in 48 hours.
+      </p>
+
+      <a href="https://go.veloringroup.com/checkout-starter" target="_blank"
+         style="display:inline-block;background:var(--accent);color:var(--white);font-family:'Sora',sans-serif;font-size:clamp(14px,1.5vw,17px);font-weight:700;padding:14px 42px;border-radius:8px;text-decoration:none;letter-spacing:0.01em;box-shadow:0 4px 24px rgba(59,130,246,0.45);margin-bottom:20px;transition:background 0.15s;">
+        Start with Velorin Group Today →
+      </a>
+
+      <!-- pricing chips -->
+      <div style="display:flex;gap:16px;align-items:center;margin-bottom:10px;">
+        <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:10px 24px;text-align:center;">
+          <div style="font-size:clamp(20px,2.4vw,28px);font-weight:800;color:var(--white);">$149</div>
+          <div style="font-size:11px;color:var(--slate);margin-top:2px;">per month</div>
+        </div>
+        <div style="font-size:22px;color:rgba(141,169,196,0.3);">+</div>
+        <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);border-radius:8px;padding:10px 24px;text-align:center;">
+          <div style="font-size:clamp(20px,2.4vw,28px);font-weight:800;color:var(--gold);">$199</div>
+          <div style="font-size:11px;color:var(--slate);margin-top:2px;">one-time setup</div>
+        </div>
+      </div>
+
+      <p style="font-size:11px;color:rgba(141,169,196,0.45);margin-bottom:14px;">Normally $499 setup — limited time offer</p>
+
+      <div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.28);border-radius:7px;padding:9px 20px;font-size:clamp(10px,1.1vw,12px);color:#6EE7B7;">
+        ✓ &nbsp;Full setup by our backend team &nbsp;·&nbsp; Live within 48 hours &nbsp;·&nbsp; No technical work on your end
+      </div>
+
+    </div>
+
+    <div style="position:absolute;bottom:12px;left:0;right:0;text-align:center;font-family:'Space Mono',monospace;font-size:9px;color:rgba(141,169,196,0.35);letter-spacing:0.1em;">Velorin Group &nbsp;|&nbsp; Confidential</div>
+  </div>
+
+</div><!-- /vp -->
+
+<!-- PROGRESS -->
+<div class="prog-wrap">
+  <div class="prog-fill" id="pFill" style="width:10%;"></div>
+</div>
+
+<!-- THUMBNAILS -->
+<div class="thumbs" id="thumbs"></div>
+
+<script>
+  let cur = 0;
+  const TOTAL = 10;
+  const BG = ['#1B2A4A','#f7f9fc','#1B2A4A','#f7f9fc','#1B2A4A','#f7f9fc','#1B2A4A','#f7f9fc','#1B2A4A','#1B2A4A'];
+  const LABELS = ['Title','The Problem','What Is VG?','Starter Package','It Runs For You','AI Package','Instead Of…','The Math','Who It\'s For','Get Started'];
+
+  const slides = document.querySelectorAll('.slide');
+
+  function update() {
+    slides.forEach((s,i) => s.classList.toggle('active', i === cur));
+    document.getElementById('ctr').textContent = `${cur + 1} / ${TOTAL}`;
+    document.getElementById('prevBtn').disabled = cur === 0;
+    document.getElementById('nextBtn').disabled = cur === TOTAL - 1;
+    document.getElementById('pFill').style.width = `${((cur + 1) / TOTAL) * 100}%`;
+    document.querySelectorAll('.th').forEach((t,i) => t.classList.toggle('active', i === cur));
+  }
+
+  function go(dir) {
+    const n = cur + dir;
+    if (n < 0 || n >= TOTAL) return;
+    cur = n;
+    update();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+  });
+
+  // Build thumbnails
+  const strip = document.getElementById('thumbs');
+  LABELS.forEach((lbl, i) => {
+    const t = document.createElement('div');
+    t.className = 'th' + (i === 0 ? ' active' : '');
+    t.style.background = BG[i];
+    t.title = lbl;
+    t.onclick = () => { cur = i; update(); };
+    const l = document.createElement('div');
+    l.className = 'th-label';
+    l.textContent = `${i + 1}. ${lbl}`;
+    t.appendChild(l);
+    strip.appendChild(t);
+  });
+</script>
+</body>
+</html>
